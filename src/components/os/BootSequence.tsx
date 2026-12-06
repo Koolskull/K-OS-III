@@ -106,6 +106,7 @@ export function BootSequence({ onComplete }: BootSequenceProps) {
     if (doneRef.current) return;
     doneRef.current = true;
     if (timerRef.current) clearTimeout(timerRef.current);
+    window.dispatchEvent(new Event("kos-boot-complete"));
     onComplete();
   }, [onComplete]);
 
@@ -147,6 +148,7 @@ export function BootSequence({ onComplete }: BootSequenceProps) {
   return (
     <div
       className="w-full h-full overflow-hidden flex flex-col"
+      data-kos-boot=""
       style={{
         backgroundColor: "#000000",
         fontFamily: "var(--dm-font-primary)",

@@ -2,6 +2,8 @@
 # Upload the koolskull.com OS next to existing server files.
 # NEVER deletes. Leaves /mp3 /art /store /biz /miyamakermini /gallery
 # WordPress and the rest of public_html alone.
+# stardrain/index.html is not uploaded. That file is the field manual for
+# stardrain.app. The older hotel page at koolskull.com/stardrain/ stays.
 #
 # Credentials: copy deploy/.env.ftp.koolskull.example → deploy/.env.ftp.koolskull
 # Do NOT use deploy/.env.ftp (that file is DreamHost 2kool.tv).
@@ -79,7 +81,7 @@ set net:timeout 20
 set sftp:auto-confirm yes
 $LFTP_SSL
 $PORT_LINE
-mirror -R --verbose --transfer-all --ignore-time --exclude-glob .DS_Store --exclude Instruments/ --exclude-glob secrets.php $DRY_RUN out "$FTP_REMOTE_DIR"
+mirror -R --verbose --transfer-all --ignore-time --exclude-glob .DS_Store --exclude Instruments/ --exclude-glob secrets.php -x stardrain/index\\.html $DRY_RUN out "$FTP_REMOTE_DIR"
 bye
 EOF
 

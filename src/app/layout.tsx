@@ -15,7 +15,6 @@
 
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { MialienMintAd } from "@/components/os/MialienMintAd";
 import { BRAND } from "@/lib/buildFlags";
 
 export const metadata: Metadata =
@@ -49,10 +48,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body>
-        {children}
-        <MialienMintAd />
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

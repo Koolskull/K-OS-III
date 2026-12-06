@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { getScatterMint } from "@/data/scatter-mints";
 import { BRAND } from "@/lib/buildFlags";
 
-const DISMISS_KEY = "mialien-mint-ad-v1";
 const MINT_HREF = "/mint/mialien-eth/";
-const BOOT_EVENT = "kos-boot-complete";
+
+/** Survives client navigations. A full reload of the site shows the ad again. */
+let shownThisDocument = false;
 
 const mint = getScatterMint("mialien-eth");
 
@@ -15,51 +17,21 @@ function isMintRoute(path: string): boolean {
   return bare === "/mint" || bare.startsWith("/mint/") || bare === "/mints";
 }
 
-function rememberDismissed() {
-  try {
-    sessionStorage.setItem(DISMISS_KEY, "1");
-  } catch {
-    /* private mode still closes for this view */
-  }
-}
-
-/** Center popup for the Mialien Maker mint. Once a visit, after the boot screen. */
+/** Center popup on the desktop. Shows when that screen mounts, once per page load. */
 export function MialienMintAd() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    if (BRAND !== "koolskull" || !mint) return;
+    if (shownThisDocument || BRAND !== "koolskull" || !mint) return;
     if (isMintRoute(window.location.pathname)) return;
-    try {
-      if (sessionStorage.getItem(DISMISS_KEY)) return;
-    } catch {
-      /* show it */
-    }
-
-    let timer = 0;
-    const show = () => {
-      timer = window.setTimeout(() => setOpen(true), 400);
-    };
-
-    if (document.querySelector("[data-kos-boot]")) {
-      window.addEventListener(BOOT_EVENT, show, { once: true });
-      return () => {
-        window.removeEventListener(BOOT_EVENT, show);
-        window.clearTimeout(timer);
-      };
-    }
-
-    show();
-    return () => window.clearTimeout(timer);
+    shownThisDocument = true;
+    setOpen(true);
   }, []);
 
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        rememberDismissed();
-        setOpen(false);
-      }
+      if (event.key === "Escape") setOpen(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -67,12 +39,9 @@ export function MialienMintAd() {
 
   if (!open || !mint) return null;
 
-  const dismiss = () => {
-    rememberDismissed();
-    setOpen(false);
-  };
+  const dismiss = () => setOpen(false);
 
-  return (
+  return createPortal(
     <div className="mmad-dim" onClick={dismiss}>
       <style>{AD_CSS}</style>
       <div
@@ -105,7 +74,8 @@ export function MialienMintAd() {
           </a>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

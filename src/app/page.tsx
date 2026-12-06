@@ -29,6 +29,7 @@
 import React, { useState, useCallback, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import { BootSequence } from "@/components/os/BootSequence";
+import { MialienMintAd } from "@/components/os/MialienMintAd";
 import { Desktop } from "@/components/os/Desktop";
 import { Taskbar } from "@/components/os/Taskbar";
 import { AppWindow } from "@/components/os/AppWindow";
@@ -297,6 +298,7 @@ export default function KoolskullOS() {
 
   return (
     <CreativeWorkflowProvider onLaunchApp={launchApp}>
+      <MialienMintAd />
       <div
         className="w-full h-full relative overflow-hidden"
         style={{ backgroundColor: "#000000" }}

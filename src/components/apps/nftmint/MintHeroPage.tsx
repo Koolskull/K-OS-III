@@ -6,9 +6,9 @@ import { ALL_MINTS, getScatterMint, isMiyamakerMint } from "@/data/scatter-mints
 import { MIYAMAKER_MINI, getSanctioned } from "@/data/sanctioned-nfts";
 import { fileStill } from "@/lib/mediaKind";
 import { visibleLayoutBox } from "@/lib/os/visibleBox";
-import { chainInfo, listCap, priceLabel, shortContract, type ScatterCollection } from "@/lib/scatter";
+import { chainInfo, listCap, shortContract, type ScatterCollection } from "@/lib/scatter";
 import { loadMintCollection, requestScatterMintPrepared } from "@/lib/mintClient";
-import { listSettlement, openPayableLists, scaleListPrice } from "@/lib/market/money";
+import { listSettlement, mintPricePoints, openPayableLists, pricePointNote, scaleListPrice, type MintPricePoint } from "@/lib/market/money";
 import { ensureErc20Allowance, sendTx, waitReceipt } from "@/lib/market/chain";
 import { openSeaTraitCounts } from "@/lib/market/opensea";
 import {
@@ -55,6 +55,38 @@ type Stage = "piece" | "gallery";
 type Gallery = "recent" | "wallet";
 type Extra = "none" | "info" | "network" | "edit";
 type MenuId = "main" | "gallery" | null;
+
+const PRICE_REFRESH_MS = 20_000;
+
+async function readConnectedMinter(): Promise<string | undefined> {
+  try {
+    const accs = (await window.ethereum?.request({ method: "eth_accounts" })) as string[] | undefined;
+    const addr = accs?.[0];
+    return addr && /^0x[a-fA-F0-9]{40}$/.test(addr) ? addr : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function sameMintOffer(a: ScatterCollection, b: ScatterCollection): boolean {
+  if (a.minted !== b.minted || a.max !== b.max || a.soldOut !== b.soldOut || a.lists.length !== b.lists.length) return false;
+  return a.lists.every((list, i) => {
+    const other = b.lists[i];
+    return (
+      list.id === other.id &&
+      list.name === other.name &&
+      list.tokenPrice === other.tokenPrice &&
+      list.currency === other.currency &&
+      list.currencyAddress === other.currencyAddress &&
+      list.root === other.root &&
+      list.startTime === other.startTime &&
+      list.endTime === other.endTime &&
+      list.listLimit === other.listLimit &&
+      list.walletLimit === other.walletLimit &&
+      list.isPublic === other.isPublic
+    );
+  });
+}
 
 export function MintHeroPage({
   slug: slugProp,
@@ -183,13 +215,7 @@ export function MintHeroPage({
     setCounts({});
     setAdmin(merchantAddress());
     void (async () => {
-      let minter: string | undefined;
-      try {
-        const accs = (await window.ethereum?.request({ method: "eth_accounts" })) as string[] | undefined;
-        minter = accs?.[0];
-      } catch {
-        minter = undefined;
-      }
+      const minter = await readConnectedMinter();
       const live = await loadMintCollection(slug, minter);
       if (stop) return;
       setCol(live);
@@ -236,6 +262,43 @@ export function MintHeroPage({
       stop = true;
     };
   }, [slug, nonce]);
+
+  useEffect(() => {
+    let stop = false;
+    let generation = 0;
+    const pull = async () => {
+      if (stop || document.visibilityState === "hidden") return;
+      const ticket = ++generation;
+      try {
+        const live = await loadMintCollection(slug, await readConnectedMinter());
+        if (stop || ticket !== generation) return;
+        setCol((prev) => (prev && sameMintOffer(prev, live) ? prev : live));
+      } catch {
+        // Keep the prices already on screen if Scatter blips.
+      }
+    };
+    const onShow = () => {
+      if (document.visibilityState === "visible") void pull();
+    };
+    const onAccounts = () => {
+      void pull();
+    };
+    const timer = window.setInterval(() => void pull(), PRICE_REFRESH_MS);
+    document.addEventListener("visibilitychange", onShow);
+    const eth = window.ethereum as
+      | (NonNullable<Window["ethereum"]> & {
+          on?: (event: string, cb: (...args: unknown[]) => void) => void;
+          removeListener?: (event: string, cb: (...args: unknown[]) => void) => void;
+        })
+      | undefined;
+    eth?.on?.("accountsChanged", onAccounts);
+    return () => {
+      stop = true;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onShow);
+      eth?.removeListener?.("accountsChanged", onAccounts);
+    };
+  }, [slug]);
 
   useEffect(() => {
     const found = templateRef.current;
@@ -288,6 +351,7 @@ export function MintHeroPage({
   }, [slug, nonce, col, gallery, loadWallet]);
 
   const payable = col ? openPayableLists(col.lists) : [];
+  const points = col ? mintPricePoints(col.lists) : [];
   const list = payable.find((item) => item.id === listId) ?? payable[0];
   const settle = list ? listSettlement(list) : null;
   const soldOut = col?.soldOut ?? false;
@@ -456,12 +520,6 @@ export function MintHeroPage({
     setBusy(false);
   }
 
-  function cycleList() {
-    if (!list || payable.length < 2) return;
-    const index = payable.findIndex((item) => item.id === list.id);
-    setListId(payable[(index + 1) % payable.length].id);
-  }
-
   if (!def || !page) {
     return (
       <div style={root}>
@@ -603,108 +661,116 @@ export function MintHeroPage({
 
         {showPiece && (
           <div style={controls}>
-            {soldOut ? (
-              <div style={priceBig}>SOLD OUT</div>
-            ) : payable.length > 1 && list ? (
-              <button type="button" style={priceBtn} onClick={cycleList}>
-                {priceLabel(list)} ▾
-              </button>
-            ) : (
-              <div style={priceBig}>{list ? priceLabel(list) : col ? "NO LIST" : "…"}</div>
-            )}
-            {list && settle && qty > 1 && !soldOut && (
-              <div style={dim}>
-                {scaleListPrice(list, qty)} {settle}
-              </div>
-            )}
-            <div style={dim}>
-              {col ? `${col.minted}/${col.max}` : "…"}
-              {" · K-OS 0"}
-              {settle && settle !== "ETH" ? ` · APPROVE ${settle}` : ""}
-            </div>
-            {col && (
-              <div style={barTrack}>
-                <div
-                  style={{
-                    ...barFill,
-                    width: `${col.max > 0 ? Math.min(100, (col.minted / col.max) * 100) : 0}%`,
-                    background: soldOut ? "#ff5555" : "#00ff00",
-                  }}
+            <div style={controlsScroll}>
+              {soldOut ? <div style={priceBig}>SOLD OUT</div> : null}
+              {!col ? (
+                <div style={priceBig}>…</div>
+              ) : points.length ? (
+                <PriceBoard
+                  points={points}
+                  selectedId={list?.id ?? ""}
+                  disabled={soldOut || busy}
+                  onPick={setListId}
                 />
+              ) : (
+                <div style={priceBig}>NO LIST</div>
+              )}
+              {extra === "info" && <div style={bodyText}>{page.body}</div>}
+              {extra === "network" && (
+                <div style={netBox}>
+                  <NetRow k="NETWORK" v={(page.networkLabel || chain.name).toUpperCase()} />
+                  <NetRow k="CHAIN" v={String(chain.chainId)} />
+                  <NetRow k="CONTRACT" v={shortContract(contract)} />
+                  {explorer && (
+                    <a href={explorer} target="_blank" rel="noreferrer" style={link}>
+                      ETHERSCAN
+                    </a>
+                  )}
+                  {!isMiyamakerMint(slug) && (
+                    <a href={page.scatterUrl} target="_blank" rel="noreferrer" style={link}>
+                      SCATTER
+                    </a>
+                  )}
+                </div>
+              )}
+              {extra === "edit" && editing && (
+                <EditBox
+                  pageTitle={page.title}
+                  pageTagline={page.tagline}
+                  pageBody={page.body}
+                  pagePriceNote={page.priceNote}
+                  pageNetwork={page.networkLabel}
+                  pageMax={page.maxQuantity}
+                  draft={draft}
+                  setDraft={setDraft}
+                  onSave={saveEdit}
+                  onCancel={() => {
+                    setEditing(false);
+                    setExtra("none");
+                  }}
+                  onReset={() => {
+                    resetMintPage(slug);
+                    setEditing(false);
+                    setExtra("none");
+                    setMsg("Reset to defaults");
+                    setPage(getMintPage(slug));
+                  }}
+                  onImage={(image) => setDraft((d) => ({ ...d, heroImage: image }))}
+                  onImageErr={(text) => setMsg(text)}
+                />
+              )}
+            </div>
+            <div style={controlsFoot}>
+              {list && settle && qty > 1 && !soldOut && (
+                <div style={dim}>
+                  {scaleListPrice(list, qty)} {settle}
+                </div>
+              )}
+              <div style={dim}>
+                {col ? `${col.minted}/${col.max}` : "…"}
+                {" · K-OS 0"}
+                {settle && settle !== "ETH" ? ` · APPROVE ${settle}` : ""}
               </div>
-            )}
-            {page.priceNote && <div style={dim}>{page.priceNote}</div>}
-            {!soldOut && (
-              <div style={qtyRow}>
-                <button type="button" style={qtyBtn} disabled={qty <= 1} onClick={() => setQty((q) => Math.max(1, q - 1))}>
-                  −
-                </button>
-                <span style={qtyNum}>{qty}</span>
-                <button type="button" style={qtyBtn} disabled={qty >= maxQty} onClick={() => setQty((q) => Math.min(maxQty, q + 1))}>
-                  +
-                </button>
-              </div>
-            )}
-            {preview.length > 1 && (
-              <div style={strip}>
-                {preview.map((piece) => (
-                  <button key={piece.tokenId} type="button" style={stripBtn} onClick={() => setFocus(piece)}>
-                    <PieceImg piece={piece} style={stripImg} />
+              {col && (
+                <div style={barTrack}>
+                  <div
+                    style={{
+                      ...barFill,
+                      width: `${col.max > 0 ? Math.min(100, (col.minted / col.max) * 100) : 0}%`,
+                      background: soldOut ? "#ff5555" : "#00ff00",
+                    }}
+                  />
+                </div>
+              )}
+              {page.priceNote && <div style={dim}>{page.priceNote}</div>}
+              {!soldOut && (
+                <div style={qtyRow}>
+                  <button type="button" style={qtyBtn} disabled={qty <= 1} onClick={() => setQty((q) => Math.max(1, q - 1))}>
+                    −
                   </button>
-                ))}
-              </div>
-            )}
-            {soldOut ? (
-              <div style={sold}>SOLD OUT</div>
-            ) : (
-              <button type="button" style={!col || !list || busy ? mintBtnOff : mintBtn} disabled={!col || !list || busy} onClick={() => void mint()}>
-                {busy ? "…" : "MINT"}
-              </button>
-            )}
-            {extra === "info" && <div style={bodyText}>{page.body}</div>}
-            {extra === "network" && (
-              <div style={netBox}>
-                <NetRow k="NETWORK" v={(page.networkLabel || chain.name).toUpperCase()} />
-                <NetRow k="CHAIN" v={String(chain.chainId)} />
-                <NetRow k="CONTRACT" v={shortContract(contract)} />
-                {explorer && (
-                  <a href={explorer} target="_blank" rel="noreferrer" style={link}>
-                    ETHERSCAN
-                  </a>
-                )}
-                {!isMiyamakerMint(slug) && (
-                  <a href={page.scatterUrl} target="_blank" rel="noreferrer" style={link}>
-                    SCATTER
-                  </a>
-                )}
-              </div>
-            )}
-            {extra === "edit" && editing && (
-              <EditBox
-                pageTitle={page.title}
-                pageTagline={page.tagline}
-                pageBody={page.body}
-                pagePriceNote={page.priceNote}
-                pageNetwork={page.networkLabel}
-                pageMax={page.maxQuantity}
-                draft={draft}
-                setDraft={setDraft}
-                onSave={saveEdit}
-                onCancel={() => {
-                  setEditing(false);
-                  setExtra("none");
-                }}
-                onReset={() => {
-                  resetMintPage(slug);
-                  setEditing(false);
-                  setExtra("none");
-                  setMsg("Reset to defaults");
-                  setPage(getMintPage(slug));
-                }}
-                onImage={(image) => setDraft((d) => ({ ...d, heroImage: image }))}
-                onImageErr={(text) => setMsg(text)}
-              />
-            )}
+                  <span style={qtyNum}>{qty}</span>
+                  <button type="button" style={qtyBtn} disabled={qty >= maxQty} onClick={() => setQty((q) => Math.min(maxQty, q + 1))}>
+                    +
+                  </button>
+                </div>
+              )}
+              {preview.length > 1 && (
+                <div style={strip}>
+                  {preview.map((piece) => (
+                    <button key={piece.tokenId} type="button" style={stripBtn} onClick={() => setFocus(piece)}>
+                      <PieceImg piece={piece} style={stripImg} />
+                    </button>
+                  ))}
+                </div>
+              )}
+              {soldOut ? (
+                <div style={sold}>SOLD OUT</div>
+              ) : (
+                <button type="button" style={!col || !list || busy ? mintBtnOff : mintBtn} disabled={!col || !list || busy} onClick={() => void mint()}>
+                  {busy ? "…" : "MINT"}
+                </button>
+              )}
+            </div>
           </div>
         )}
 
@@ -1106,24 +1172,116 @@ const captionBar: React.CSSProperties = {
 const controls: React.CSSProperties = {
   minWidth: 0,
   minHeight: 0,
-  overflow: "auto",
+  overflow: "hidden",
   padding: 10,
   display: "flex",
   flexDirection: "column",
   gap: 8,
   borderRight: "1px solid #222",
-  justifyContent: "center",
+};
+const controlsScroll: React.CSSProperties = {
+  flex: "1 1 auto",
+  minHeight: 0,
+  overflow: "auto",
+  display: "flex",
+  flexDirection: "column",
+  gap: 8,
+};
+const controlsFoot: React.CSSProperties = {
+  flex: "0 0 auto",
+  display: "flex",
+  flexDirection: "column",
+  gap: 8,
 };
 const priceBig: React.CSSProperties = { fontSize: 13, color: "#00ff00", letterSpacing: 1, lineHeight: 1.2, whiteSpace: "nowrap" };
-const priceBtn: React.CSSProperties = {
-  ...priceBig,
-  border: "none",
-  background: "transparent",
+const board: React.CSSProperties = { display: "flex", flexDirection: "column", gap: 6, minWidth: 0 };
+const boardGroup: React.CSSProperties = { display: "flex", flexDirection: "column", gap: 3 };
+const boardCur: React.CSSProperties = { fontSize: 8, letterSpacing: 1, color: "#888" };
+const priceRow: React.CSSProperties = {
+  display: "flex",
+  flexDirection: "column",
+  alignItems: "flex-start",
+  gap: 2,
+  width: "100%",
+  padding: "4px 6px",
+  border: "1px solid #333",
+  background: "#000",
+  color: "#fff",
   fontFamily: "var(--dm-font-primary)",
-  cursor: "pointer",
   textAlign: "left",
-  padding: 0,
+  cursor: "pointer",
 };
+const priceRowOn: React.CSSProperties = { ...priceRow, border: "1px solid #00ff00" };
+const rowPrice: React.CSSProperties = { fontSize: 12, letterSpacing: 1, color: "#00ff00", lineHeight: 1.2 };
+const rowNote: React.CSSProperties = { fontSize: 8, letterSpacing: 1, color: "#888", lineHeight: 1.4 };
+const closedLine: React.CSSProperties = { fontSize: 8, letterSpacing: 1, color: "#666", lineHeight: 1.45 };
+
+function rowDetail(point: MintPricePoint, withPhase = true): string {
+  const note = pricePointNote(point, withPhase);
+  const namedPublic = point.name === "PUBLIC" || point.name === "PUBLIK";
+  if (namedPublic && note.startsWith("PUBLIC")) return note;
+  return `${point.name} · ${note}`;
+}
+
+function PriceBoard({
+  points,
+  selectedId,
+  disabled,
+  onPick,
+}: {
+  points: MintPricePoint[];
+  selectedId: string;
+  disabled: boolean;
+  onPick: (id: string) => void;
+}) {
+  const open = points.filter((point) => point.phase === "OPEN");
+  const currencies: string[] = [];
+  for (const point of open) {
+    if (!currencies.includes(point.currency)) currencies.push(point.currency);
+  }
+  const later = (["SOON", "ENDED"] as const)
+    .map((phase) => ({ phase, rows: points.filter((point) => point.phase === phase) }))
+    .filter((group) => group.rows.length);
+  return (
+    <div style={board}>
+      {currencies.map((currency) => (
+        <div key={currency} style={boardGroup}>
+          <div style={boardCur}>{currency}</div>
+          {open
+            .filter((point) => point.currency === currency)
+            .map((point) => {
+              const on = point.id === selectedId;
+              return (
+                <button
+                  key={point.id}
+                  type="button"
+                  disabled={disabled || !point.selectable}
+                  aria-pressed={on}
+                  style={on ? priceRowOn : priceRow}
+                  onClick={() => onPick(point.id)}
+                >
+                  <span style={rowPrice}>
+                    {point.amount} {point.currency}
+                  </span>
+                  <span style={rowNote}>{rowDetail(point)}</span>
+                </button>
+              );
+            })}
+        </div>
+      ))}
+      {later.map((group) => (
+        <div key={group.phase} style={boardGroup}>
+          <div style={boardCur}>{group.phase}</div>
+          {group.rows.map((point) => (
+            <div key={point.id} style={closedLine}>
+              {point.amount} {point.currency} · {rowDetail(point, false)}
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
 const barTrack: React.CSSProperties = { height: 6, border: "1px solid #333", background: "#111" };
 const barFill: React.CSSProperties = { height: "100%" };
 const qtyRow: React.CSSProperties = { display: "flex", gap: 6, alignItems: "center" };

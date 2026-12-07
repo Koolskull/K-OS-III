@@ -199,7 +199,8 @@ export async function loadScatterCollection(
   minterAddress?: string,
 ): Promise<ScatterCollection> {
   const local = async () => {
-    const data = await getJson(`/api/scatter/${slug}`);
+    const qs = minterAddress ? `?minterAddress=${encodeURIComponent(minterAddress)}` : "";
+    const data = await getJson(`/api/scatter/${slug}${qs}`);
     return isMappedScatterCollection(data) ? data : null;
   };
   if (HAS_BACKEND) {

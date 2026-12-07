@@ -13,6 +13,7 @@ export interface ScatterMintList {
   startTime: string | null;
   endTime: string | null;
   listLimit: number;
+  walletLimit?: number;
   isPublic?: boolean;
   native?: boolean;
 }
@@ -131,6 +132,7 @@ export function mapScatterList(raw: unknown): ScatterMintList {
     startTime: (L.start_time as string | null | undefined) ?? (L.startTime as string | null | undefined) ?? null,
     endTime: (L.end_time as string | null | undefined) ?? (L.endTime as string | null | undefined) ?? null,
     listLimit: Number(L.list_limit ?? L.listLimit ?? 0),
+    walletLimit: Number(L.wallet_limit ?? L.walletLimit ?? 0),
     isPublic: root.toLowerCase() === PUBLIC_ROOT,
     native: !currencyAddress || currencyAddress.toLowerCase() === ZERO_ADDR,
   };

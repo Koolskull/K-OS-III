@@ -9,6 +9,7 @@ import {
 import {
   isNativeList,
   isOpenList,
+  isPublicList,
   type ScatterMintList,
 } from "@/lib/scatter";
 
@@ -69,6 +70,87 @@ export function settlementLabel(list: ScatterMintList): string {
   const id = listSettlement(list);
   if (!id || !isCurrencyId(id)) return list.currency || "ETH";
   return id;
+}
+
+const UNLIMITED = 0xffffffff;
+
+export function finiteCap(n: number | undefined): number | null {
+  if (n == null || !Number.isFinite(n) || n <= 0 || n >= UNLIMITED) return null;
+  return n;
+}
+
+export type PricePhase = "OPEN" | "SOON" | "ENDED";
+
+export interface MintPricePoint {
+  id: string;
+  currency: string;
+  amount: string;
+  name: string;
+  phase: PricePhase;
+  selectable: boolean;
+  access: "PUBLIC" | "LIST";
+  walletCap: number | null;
+  listMax: number | null;
+}
+
+function currencyOf(list: ScatterMintList): string {
+  if (isNativeList(list)) return "ETH";
+  const address = (list.currencyAddress || "").toLowerCase();
+  if (address === USDC_ADDRESS.toLowerCase()) return "USDC";
+  if (address === CULT_ADDRESS.toLowerCase()) return "CULT";
+  const symbol = list.currency && list.currency !== "Ξ" ? list.currency : "ETH";
+  return symbol.toUpperCase();
+}
+
+function amountOf(tokenPrice: string): string {
+  const n = Number(tokenPrice);
+  return Number.isFinite(n) ? String(n) : tokenPrice;
+}
+
+export function listPhase(list: ScatterMintList, now = Date.now()): PricePhase {
+  const start = list.startTime ? Date.parse(list.startTime) : 0;
+  const end = list.endTime ? Date.parse(list.endTime) : Infinity;
+  if (Number.isFinite(start) && start > now) return "SOON";
+  if (Number.isFinite(end) && end < now) return "ENDED";
+  return "OPEN";
+}
+
+/** Every Scatter list, open prices first, grouped later by currency. */
+export function mintPricePoints(lists: ScatterMintList[], now = Date.now()): MintPricePoint[] {
+  const rank = (currency: string) => (currency === "ETH" ? 0 : currency === "CULT" ? 1 : currency === "USDC" ? 2 : 3);
+  return lists
+    .filter((list) => list.id)
+    .map((list) => {
+      const phase = listPhase(list, now);
+      const currency = currencyOf(list);
+      const known = currency === "ETH" || currency === "USDC" || currency === "CULT";
+      return {
+        id: list.id,
+        currency,
+        amount: amountOf(list.tokenPrice),
+        name: (list.name || "LIST").toUpperCase(),
+        phase,
+        selectable: phase === "OPEN" && known,
+        access: isPublicList(list) ? "PUBLIC" : "LIST",
+        walletCap: finiteCap(list.walletLimit),
+        listMax: finiteCap(list.listLimit),
+      } satisfies MintPricePoint;
+    })
+    .sort((a, b) => {
+      if (a.selectable !== b.selectable) return a.selectable ? -1 : 1;
+      const currency = rank(a.currency) - rank(b.currency);
+      if (currency) return currency;
+      if (a.access !== b.access) return a.access === "PUBLIC" ? -1 : 1;
+      return Number(a.amount) - Number(b.amount);
+    });
+}
+
+export function pricePointNote(point: MintPricePoint, withPhase = true): string {
+  const bits: string[] = [point.access];
+  if (point.walletCap != null) bits.push(`${point.walletCap} / WALLET`);
+  if (point.listMax != null) bits.push(`${point.listMax} MAX`);
+  if (withPhase && point.phase !== "OPEN") bits.push(point.phase);
+  return bits.join(" · ");
 }
 
 export function scaleListPrice(list: ScatterMintList, qty: number): string {

@@ -62,6 +62,7 @@ function ks_map_list($L) {
     "startTime" => $L["start_time"] ?? null,
     "endTime" => $L["end_time"] ?? null,
     "listLimit" => isset($L["list_limit"]) ? intval($L["list_limit"]) : 0,
+    "walletLimit" => isset($L["wallet_limit"]) ? intval($L["wallet_limit"]) : 0,
     "isPublic" => strtolower($root) === ks_public_root(),
     "native" => $currencyAddress === "" || strtolower($currencyAddress) === ks_zero_addr(),
   ];

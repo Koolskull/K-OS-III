@@ -11,7 +11,7 @@ export interface BackstageEntry {
   id: string;
   title: string;
   body: string;
-  category: "orientation" | "childhood" | "productions" | "innovations" | "practice";
+  category: "orientation" | "childhood" | "productions" | "clients" | "innovations" | "practice";
   loreIds?: string[];
 }
 
@@ -20,7 +20,7 @@ export const BACKSTAGE_ENTRIES: BackstageEntry[] = [
     id: "how-to-read",
     title: "How To Read This Wiki",
     category: "orientation",
-    body: "BACKSTAGE is the other K-OS app beside STARDRAIN. STARDRAIN holds the story as the story. BACKSTAGE holds the history and the intended significance: childhood, the productions, the tools, and the way the work is actually practiced.\n\nThe voice is third person. Entries inside a section run in time order. A tie to a Stardrain entry that has not been decided is marked open. Nothing is invented ahead of the telling.\n\nChildhood runs from the household through Highland Park and The Nukes. KOOLSKULL is the solo work that starts while the bands are still going. Ghettochip Malfunction is filed after those years because he learned the story late. The events in it are 2004 and 2005. The Pasadena visit is still undated. The public figures named in these entries have sourced articles in the Academy, on the track Figures — Culture Industry. The track opens with [Malcolm McLaren](kos://academy/figures-culture/malcolm-mclaren). Those articles link back here.\n\nThe Stardrain entries are still waiting on a telling:\n\nHollywood Cowboy. Mediocricity and Smiley Teeth Records. The sacrifice mechanism. Stardrain Island, the crack, the north side, the south side. The Star Drain sign. The hotel, the market, the two venues. Modular plants. The multi-dimensional internet. The Thrash Dimension and the outer waters. Toroidal patterns and the reality hierarchy.",
+    body: "BACKSTAGE is the other K-OS app beside STARDRAIN. STARDRAIN holds the story as the story. BACKSTAGE holds the history and the intended significance: childhood, the productions, the tools, and the way the work is actually practiced.\n\nThe voice is third person. Entries inside a section run in time order. A tie to a Stardrain entry that has not been decided is marked open. Nothing is invented ahead of the telling.\n\nChildhood runs from the household through Highland Park and The Nukes. KOOLSKULL is the solo work that starts while the bands are still going. Ghettochip Malfunction is filed after those years because he learned the story late. The events in it are 2004 and 2005. The Pasadena visit is still undated. The public figures named in these entries have sourced articles in the Academy, on the track Figures — Culture Industry. The track opens with [Malcolm McLaren](kos://academy/figures-culture/malcolm-mclaren). Those articles link back here.\n\nClient work is filed in its own section, in time order. The employment record and the pictures on koolskull.com are set side by side. Where two of his own records disagree, both are kept. See [Client Ledger](kos://backstage/client-ledger) and [Songshark](kos://backstage/songshark).\n\nThe Stardrain entries are still waiting on a telling:\n\nHollywood Cowboy. Mediocricity and Smiley Teeth Records. The sacrifice mechanism. Stardrain Island, the crack, the north side, the south side. The Star Drain sign. The hotel, the market, the two venues. Modular plants. The multi-dimensional internet. The Thrash Dimension and the outer waters. Toroidal patterns and the reality hierarchy.",
   },
   {
     id: "larrazabal-household",
@@ -82,12 +82,85 @@ export const BACKSTAGE_ENTRIES: BackstageEntry[] = [
     category: "practice",
     body: "Filed from the K-OS UI notes, the 2kool Productions plan.\n\nDatamoshpit is built around directional inputs and very few buttons. The same model maps onto a DDR cabinet and a StepMania setup. A player at a high level has the timing to perform breakcore on a foot sequencer. Four arrows on one pad. Eight on doubles. The density reference is nanoloop Q: sixteen red lights, a complete musical instrument.\n\nPhase 1. Datamoshpit in the browser on a StepMania cabinet, with a DDR Mode input profile. Larger targets, less menu diving, feedback readable from standing distance.\n\nPhase 2. Used cabinets converted into dedicated music stations. A KOOLSKULL OS boot, custom art, cabinet sound.\n\nPhase 3. Purpose-built cabinets. A 16-pad foot grid. Doubles as two grids, thirty-two steps. Speakers, a headphone jack, a screen at standing height. The same box runs as a dance game or as a tracker.\n\nPhase 4. A conversation with Konami. A music-creation mode inside DDR, in which a track made with the feet becomes a chart that can be danced, and shared.\n\nPhase 5. Fitness and music in one system. Gyms, schools, music therapy. Live foot-sequencing battles. Boards for the dancing and for the music.\n\nThe technical bar already stated: readable at three to six feet, input under ten milliseconds, high contrast, the 4x desktop scale, cabinet speakers. The screen map is already small enough for four directions.\n\nStardrain tie: open.",
   },
+  {
+    id: "client-ledger",
+    title: "Client Ledger",
+    category: "clients",
+    body: "The client list is the employment record, read beside the art archive. Dates come from the Indeed resume unless a sentence says otherwise. The older public resume on koolskull.com supplied the credits that Indeed does not list: The Needle Drop, Ariel Pink's Dedicated to Bobby Jameson, and Aron Fromm's Ovarian Cyst. It also supplied a second wording for Songshark, Tales from the Tour Bus, ArtFX, the caricature stand, and Lucky Man. Where the two records disagree, both are kept and the disagreement is named.\n\nPictures are attached only when a file name, or a picture already on the site, names the job. A client with no picture is not a missing client. It is a client whose files have not been tagged. The archive holds 723 portfolio images at https://koolskull.com/portfolio/ . Most of those files are camera names, IMG and a number, filed by folder. The folder is the metadata until a caption is written. The caption record is https://koolskull.com/art/catalog.json .\n\n2Kool Productions is his company, not an outside client. It is in this section because the Indeed record lists Director of Operations there from March 2012. The portfolio and the resume that replace the older page are https://koolskull.com/portfolio/ and https://koolskull.com/resume/ .\n\nStardrain tie: open.",
+  },
+  {
+    id: "lee-harvin",
+    title: "Lee Harvin Co.",
+    category: "clients",
+    body: "Lee Harvin Co., Hollywood. March 2010 to March 2013. The Indeed record lists Caricature Artist. The work stated there is 70 or more caricatures a day inside Universal Studios Hollywood.\n\nThe older public resume lists the same stand as Universal Studios, Hollywood, Caricature Artist, 2012 to 2013. The longer window is the Indeed window. No file in the archive is named for this job.\n\nStardrain tie: open.",
+  },
+  {
+    id: "twokool-productions",
+    title: "2Kool Productions",
+    category: "clients",
+    body: "2Kool Productions, Los Angeles. March 2012 to the present. The Indeed record lists Director of Operations. The work stated there is commissions for game studios, musicians, and producers, from songwriting through backend software, in Unreal Engine, Unity, and Godot.\n\nThis is his company. It is not a client. KOOLSKULL, the solo name, starts earlier. See [KOOLSKULL](kos://backstage/koolskull). The company title on the Indeed record starts in March 2012.\n\nStardrain tie: open.",
+  },
+  {
+    id: "artfx",
+    title: "ArtFX",
+    category: "clients",
+    body: "ArtFX, Portland, Oregon. April 2013 to October 2015. The Indeed record lists Pattern Assistant. The work stated there is an electro-pounce pen, used to arrange coded patterns on large rolls of paper for murals at 300 feet and up.\n\nThe older public resume lists Patterning Assistant and Pattern Artist, 2014 to 2016. The Indeed window is the one used here. No file in the archive is named ArtFX. The portfolio entry is https://koolskull.com/portfolio/#artfx .\n\nStardrain tie: open.",
+  },
+  {
+    id: "songshark",
+    title: "Songshark",
+    category: "clients",
+    body: "Songshark is filed from two records Juan Larrazabal wrote, and they do not match.\n\nThe Indeed employment record lists Illustrator, Songshark, Los Angeles, June 2014 to June 2017. The work stated there is character design and a sequential comic for a project meant to market a new piece of software that generates music. He calls that project secret.\n\nThe older public resume lists the same name as Songshark, AI Music Software, with the titles Art Director and Marketing Strategist, and the dates 2015 to the present. The link on that page is labeled Outdated Site. The title is not the Indeed title. The end date is not the Indeed end date. This entry keeps both. The dated job is June 2014 to June 2017. The Art Director and Marketing Strategist line is the credit he had published, carrying that page's own mark that the site was outdated.\n\nA public description of the company inside those years is the Harvard i-lab pitch of 12 May 2016, The Deans' Cultural Entrepreneurship Challenge: Songshark. https://www.youtube.com/watch?v=6QXvY6cizSw The pitch calls Songshark a music engine that adds a soundtrack to a video the user has already made. It says the engine uses music-theory rules wrapped into style templates, among them R&B, classical, and hip-hop. The pitch is not a credit for Larrazabal. His credit is the illustration record above.\n\nNo file in the koolskull.com art archive, and none in the banner folders, is named Songshark. The portfolio lists the client and leaves the pictures untagged until a page is identified. https://koolskull.com/portfolio/#songshark Sequential comic pages and character designs from the same years are in the archive under those folders, without a client name on the file.\n\nStardrain tie: open.",
+  },
+  {
+    id: "needle-drop",
+    title: "The Needle Drop",
+    category: "clients",
+    body: "Anthony Fantano's The Needle Drop. 2014. The public resume lists logo design, brand aesthetic design, and creative consulting. The Indeed record does not list it.\n\nThe picture on the site is a holographic drawing of the Needle Drop head, filed in the banner archive as the original logo. The portfolio entry is https://koolskull.com/portfolio/#needle-drop . The site he linked from the old resume is https://theneedledrop.com/ .\n\nStardrain tie: open.",
+  },
+  {
+    id: "ovarian-cyst",
+    title: "Ovarian Cyst",
+    category: "clients",
+    body: "Aron Fromm's Ovarian Cyst. The public resume lists character designer and background designer, 2014 to the present, and marks the link not yet available. The Indeed record does not list it.\n\nThree pictures on the site are filed under that title: a character, and two backgrounds. The portfolio entry is https://koolskull.com/portfolio/#ovarian-cyst .\n\nStardrain tie: open.",
+  },
+  {
+    id: "pow-entertainment",
+    title: "POW! Entertainment",
+    category: "clients",
+    body: "Stan Lee's POW! Entertainment, Beverly Hills. October 2015 to June 2018. The Indeed record lists Freelance Illustrator. The work stated there is panels for Lucky Man: The Bracelet Chronicles, and two covers for the hardcover.\n\nThe older public resume lists Digital Illustrator, 2016 to 2017, and links the IMDb record https://www.imdb.com/title/tt6565342/ . The longer window is the Indeed window. No file in the archive is named for the book. Stan Lee is also one of the figures named in [Homeschool](kos://backstage/homeschool). That entry is the reading. This entry is the job.\n\nStardrain tie: open.",
+  },
+  {
+    id: "ariel-pink-bobby-jameson",
+    title: "Dedicated to Bobby Jameson",
+    category: "clients",
+    body: "Ariel Pink, Dedicated to Bobby Jameson. 2016 to 2017. The public resume lists songwriter, synth performer, and production consultant. The Indeed record does not list it. The video linked from the old resume is https://www.youtube.com/watch?v=bQc7wH8AOjg .\n\nThe pictures on the site are rehearsal drawings filed under that tour, including one named for Henry Don Bolles and Kenny Gilmore. The portfolio entry is https://koolskull.com/portfolio/#ariel-pink .\n\nStardrain tie: open.",
+  },
+  {
+    id: "tus-arts",
+    title: "Tus Arts Media",
+    category: "clients",
+    body: "Tus Arts Media, Culver City. February 2017 to October 2017. The Indeed record lists Freelance Illustrator. The work stated there is backgrounds for Mike Judge's Tales from the Tour Bus, a rotoscoped animated documentary about country singers.\n\nThe older public resume lists Background Designer, 2016 to 2017. The Indeed window is the one used here. One file in the art archive is named for the job: a background in Adobe Fresco, 2017, drawn for Mike Judge. A second picture in the banner archive is filed as the inside of Sony Studios during that production. The trailer linked from the old resume is https://www.youtube.com/watch?v=V_iYWKev1x8 . The portfolio entry is https://koolskull.com/portfolio/#tus-arts .\n\nStardrain tie: open.",
+  },
+  {
+    id: "beetle-labs",
+    title: "Beetle Labs",
+    category: "clients",
+    body: "Beetle Labs. Remote. March 2024 to the present. The Indeed record lists Game Developer. The work stated there is thousands of hand-drawn assets for an interactive video card game, character design, interface design, and engineering on the code updates.\n\nThe card-builder pictures already on the site, Gentlebeetle and the other Beetle cards, are the drawings attached to this job. BeetleGame is also named, with the K-OS interface and the VMI system, as a thing built on the rule in [Maximalistic Minimalism](kos://backstage/maximalistic-minimalism). The portfolio entry is https://koolskull.com/portfolio/#beetle-labs .\n\nStardrain tie: open.",
+  },
+  {
+    id: "named-files",
+    title: "Names on the Files",
+    category: "clients",
+    body: "Some pictures in the archive name a job that is not on either resume. The credit is the file name, and nothing past it is added.\n\nThe Leftovers, 2017, Procreate, a drawing for the band. Shitbird, 2015, two album-art drawings, and the file names say the record never came out. Night Channels, 2015, an unused logo and a pen-and-ink drawing for nightchannels.com. The Manx, 2017, a pen-and-ink poster for the band. Josie Cotton, a cover whose picture also names Katie Barman, with no year on the file. Shrubbs, a logo. Oddballs, a file named for a third anniversary. Frances and Ivy, page 1, Clip Studio Paint, 2021, filed as unreleased.\n\nA donkey character at a keyboard is in the character-design folder under camera names and under the name donkey design. No client is written on those files. They are not filed here as Songshark.\n\nStardrain tie: open.",
+  },
 ];
 
 export const BACKSTAGE_CATEGORY_ORDER: BackstageEntry["category"][] = [
   "orientation",
   "childhood",
   "productions",
+  "clients",
   "innovations",
   "practice",
 ];
@@ -96,6 +169,7 @@ export const BACKSTAGE_CATEGORY_LABELS: Record<BackstageEntry["category"], strin
   orientation: "Orientation",
   childhood: "Childhood",
   productions: "Productions",
+  clients: "Clients",
   innovations: "Innovations",
   practice: "Practice",
 };

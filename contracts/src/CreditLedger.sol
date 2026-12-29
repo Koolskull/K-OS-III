@@ -17,7 +17,7 @@ contract CreditLedger is AccessControl {
     bytes32 public constant PUBLISHER_ROLE = keccak256("PUBLISHER_ROLE");
 
     uint16 public constant BPS_DENOMINATOR = 10_000;
-    uint16 public constant DEFAULT_ROYALTY_BPS = 500; // 5% shared by the credited team
+    uint16 public constant DEFAULT_ROYALTY_BPS = 200; // 2% shared by the credited team
     uint16 public constant MAX_ROYALTY_BPS = 1_000; // 10% ceiling — keep customer premium sane
 
     struct Production {

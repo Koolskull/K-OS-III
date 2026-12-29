@@ -21,7 +21,7 @@ It is inspired by (and deliberately unlike):
 2. **Vault, not pockets.** NFT sales, painting sales, music sales, broadcast sales, and registered fundraising instruments deposit into `StudioTreasury`. There is no `withdrawToFounder`.
 3. **Hire budget.** A configurable slice of each deposit (default **10%**) is earmarked for new hires. It cannot be paid to already-active members (that would bypass the cap).
 4. **Studio units.** `grantShares` records a member's claim on *continued payroll from locked surplus*, not a cash-out. Pair this with real cap-table documents.
-5. **Five percent, shared.** Default **5% of each sale** of a shot NFT, card, toy, or other use of that credited design goes to the **team named on that shot**, split by weight. Not 5% each. Override is allowed per shot, capped at **10%** so customer premium stays sane.
+5. **Two percent, shared.** Default **2% of each sale** of a shot NFT, card, toy, or other use of that credited design goes to the **team named on that shot**, split by weight. Not 2% each. Override is allowed per shot, capped at **10%** so customer premium stays sane.
 6. **Credits are git.** Frozen shots are immutable. Alternate takes are branches. Updates are children.
 
 ---
@@ -36,18 +36,18 @@ It is inspired by (and deliberately unlike):
                          │
                          ▼
                    StudioTreasury
-                   ┌─────────────┐
+                   ┌────────────┐
                    │ hire budget │──► new hires only
                    │ locked      │──► paySalary (≤ cap)
                    │ surplus     │    (no other exit)
-                   └─────────────┘
+                   └────────────┘
 
   K-OS / Flow-like tracker / minting app
                          │
                          ▼
                     CreditLedger  ──publish──►  ShotNFT (cel)
                          │                         │
-                         │                    ERC-2981 5%
+                         │                    ERC-2981 2%
                          ▼                         │
                    credited wallets ◄──── RoyaltyRouter / per-shot sink
 ```
@@ -109,19 +109,19 @@ K-OS should eventually write these commits as frames are locked in Datamoshpit /
 
 ---
 
-## Royalty rules (the 5%)
+## Royalty rules (the 2%)
 
-Default **500 bps (5%)** of sale price, **shared by weight** among credits on that shot.
+Default **200 bps (2%)** of sale price, **shared by weight** among credits on that shot.
 
 Examples:
 
-- Animator weight 1, composer weight 1, sale $1000 → $50 pool → $25 each.
+- Animator weight 1, composer weight 1, sale $1000 → $20 pool → $10 each.
 - A card/toy/script using that shot/design is the same sale path: `ShotNFT.settleSale(shotId, token, price)`.
 - Override: `setRoyaltyOverride(shotId, bps)` before publish. Max **1000 bps**. Use this when a contract honestly needs a different split — not as a way to zero artists out as policy. Zero is technically allowed as an override; if you want sincerity, don't.
 
 **Enforcement**
 
-- Studio-run sales (your minting app, merch desk, K-OS commerce): always `settleSale`. 95% (or 100%−override) to the vault, 5% to the router.
+- Studio-run sales (your minting app, merch desk, K-OS commerce): always `settleSale`. 98% (or 100%−override) to the vault, 2% to the router.
 - Third-party marketplaces: ERC-2981 points at a **per-shot clone**. Markets that honor 2981 send ETH/tokens to the right crew. Markets that ignore 2981 are a known industry failure; do not rely on them for the promise.
 
 Alumni can still withdraw royalties. Salary is for `Active` members; credits are forever.
@@ -159,9 +159,9 @@ If admin is one EOA, the vault is a suggestion, not a constitution.
 Have counsel draft, at minimum:
 
 1. Employment / contractor agreements that **mirror** the $100k cap and vault rules.
-2. IP assignment + license-back so 2Kool can exploit the work while credits and the 5% survive.
+2. IP assignment + license-back so 2Kool can exploit the work while credits and the 2% survive.
 3. A statement that on-chain studio units are **not** offered as securities unless you intend to go through that process.
-4. A merch/NFT rider that buyer-facing 5% is the default, with the override clause.
+4. A merch/NFT rider that buyer-facing 2% is the default, with the override clause.
 5. How alumni royalties are taxed.
 
 The chain will not save you in court by itself. It will make lying about credits and silently draining the treasury much harder.

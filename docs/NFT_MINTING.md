@@ -13,7 +13,7 @@ An animation cel is a physical leftover of production that later became an after
 
 - Practical: every published shot has a stable id, a content hash, a metadata URI, and a version parent.
 - Legal: the token points at a frozen credit list the named artists signed on-chain.
-- Aftermarket: if someone wants to buy "that shot" like a cel, they can. The credited team shares **5% of that sale** (not 5% each).
+- Aftermarket: if someone wants to buy "that shot" like a cel, they can. The credited team shares **2% of that sale** (not 2% each).
 
 You do **not** need to mint every frame of a feature on L1. Default grain is **shot**. Frame-level minting is for L2 or for cells you intend to sell.
 
@@ -26,7 +26,7 @@ In K-OS: desktop icon **STUDIO** → CREDITS (commit + accept + freeze) → MINT
 Requires `PUBLISHER_ROLE` on `ShotNFT` and a frozen shot on `CreditLedger`.
 
 ```
-1. openProduction(slug, title, uri, royaltyBps=500, showrunner)
+1. openProduction(slug, title, uri, royaltyBps=200, showrunner)
 2. commitShot(productionId, parentId, branch, contentHash, uri, workUnits, credits[])
 3. each credited wallet → acceptCredit(shotId)
 4. freezeShot(shotId)          // or forceFreeze if a wallet cannot sign
@@ -38,7 +38,7 @@ Requires `PUBLISHER_ROLE` on `ShotNFT` and a frozen shot on `CreditLedger`.
 - Mints ERC-721 token id = `shotId`
 - Sets `tokenURI` from the ledger
 - Deploys an EIP-1167 `ShotRoyaltySink` clone
-- Sets ERC-2981 royalty to that sink at the shot's bps (default 5%, max 10%)
+- Sets ERC-2981 royalty to that sink at the shot's bps (default 2%, max 10%)
 
 ### Metadata (`uri`)
 
@@ -75,7 +75,7 @@ The chain is the credit authority. IPFS is the picture and the production notes.
 ShotNFT.settleSale(shotId, usdc, salePrice)
 ```
 
-Buyer pays `salePrice`. Default split: **5%** to `RoyaltyRouter` (credited team, by weight), **95%** to `StudioTreasury` (then 10% of *that* to the hire budget, rest locked surplus).
+Buyer pays `salePrice`. Default split: **2%** to `RoyaltyRouter` (credited team, by weight), **98%** to `StudioTreasury` (then 10% of *that* to the hire budget, rest locked surplus).
 
 **Secondary marketplaces** — ERC-2981. Honor is voluntary outside your own desk.
 
@@ -115,7 +115,7 @@ Same registry, different `Kind` (`Painting`, `Music`, `Broadcast`). Off-chain in
 
 ## Customer premium
 
-The 5% is meant to be invisible-enough at checkout and meaningful over a 30-year catalogue. Do not stack 5% per crew member. Do not stack a second marketplace fee on top as "2Kool tax" without disclosing it (see [`COMMERCE_SPEC.md`](./COMMERCE_SPEC.md) — never hide fees). Override exists for honest exceptions, not as the default.
+The 2% is meant to be invisible-enough at checkout and meaningful over a 30-year catalogue. Do not stack 2% per crew member. Do not stack a second marketplace fee on top as "2Kool tax" without disclosing it (see [`COMMERCE_SPEC.md`](./COMMERCE_SPEC.md) — never hide fees). Override exists for honest exceptions, not as the default.
 
 ---
 
@@ -127,4 +127,4 @@ The 5% is meant to be invisible-enough at checkout and meaningful over a 30-year
 - [ ] Every prior collection address pasted into `instruments.json` and registered
 - [ ] First production opened; a dry-run shot accepted, frozen, published on a testnet
 - [ ] `settleSale` wired in the minting app (not only "list on OpenSea")
-- [ ] Counsel has matched the 5% and the $100k cap in the paper contracts
+- [ ] Counsel has matched the 2% and the $100k cap in the paper contracts

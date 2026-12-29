@@ -6,7 +6,7 @@ export type CounselSection = {
 export const COUNSEL_SECTIONS: CounselSection[] = [
   {
     title: "What this is",
-    body: "2Kool Productions wants paper agreements that match the on-chain Production Protocol: a $100,000 annual salary ceiling per member, a vault that holds surplus instead of paying windfalls, named credits that artists accept, and a shared 5% of future sales of a shot, card, toy, or other use of that credited design. Smart contracts encode payment and provenance. They are not a substitute for employment, IP assignment, or securities paperwork.",
+    body: "2Kool Productions wants paper agreements that match the on-chain Production Protocol: a $100,000 annual salary ceiling per member, a vault that holds surplus instead of paying windfalls, named credits that artists accept, and a shared 2% of future sales of a shot, card, toy, or other use of that credited design. Smart contracts encode payment and provenance. They are not a substitute for employment, IP assignment, or securities paperwork.",
   },
   {
     title: "Entity and parties",
@@ -25,8 +25,8 @@ export const COUNSEL_SECTIONS: CounselSection[] = [
     body: "grantShares records studio units used to match payroll and credits. Unless counsel structures a real securities offering, the agreement should state that studio units are not stock, not a profit interest, and not transferable as securities. If 2Kool later issues actual equity, do it in a separate instrument that references the on-chain ledger instead of pretending the ledger is a cap table.",
   },
   {
-    title: "Royalties — 5% shared",
-    body: "Default: five percent (500 bps) of each sale of a Shot NFT or licensed merch/cards/toys using that shot or design, paid to the credited team as a group and split by on-chain weight. Not 5% per person. Override is allowed up to 10% for a specific shot, in writing, before publish. Alumni keep royalty withdraw rights after they leave payroll. ERC-2981 is a marketplace hint, not a guarantee; studio-run sales must use settleSale so the split is actually paid.",
+    title: "Royalties — 2% shared",
+    body: "Default: two percent (200 bps) of each sale of a Shot NFT or licensed merch/cards/toys using that shot or design, paid to the credited team as a group and split by on-chain weight. Not 2% per person. Override is allowed up to 10% for a specific shot, in writing, before publish. Alumni keep royalty withdraw rights after they leave payroll. ERC-2981 is a marketplace hint, not a guarantee; studio-run sales must use settleSale so the split is actually paid.",
   },
   {
     title: "Legacy fundraising",
@@ -38,7 +38,7 @@ export const COUNSEL_SECTIONS: CounselSection[] = [
   },
   {
     title: "Buyer-facing copy",
-    body: "Do not hide the 5%. Checkout should show studio share vs creator share. Do not stack a second undisclosed 2Kool fee on top. Commerce Layer rule: never hide fees.",
+    body: "Do not hide the 2%. Checkout should show studio share vs creator share. Do not stack a second undisclosed 2Kool fee on top. Commerce Layer rule: never hide fees.",
   },
   {
     title: "Audit and dispute",

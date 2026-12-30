@@ -7,6 +7,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import {
   CornerHost,
   CornerPanel,
@@ -16,7 +17,6 @@ import {
 } from "@/components/ui/CornerChrome";
 import { ShotCanvas } from "./ShotCanvas";
 import { XSheetEditor } from "./XSheetEditor";
-import { ExportView } from "./ExportView";
 import {
   SHOT_H,
   SHOT_W,
@@ -32,8 +32,12 @@ import {
 import { useCreativeWorkflow } from "@/lib/creative";
 import { safeFetchJson } from "@/lib/safeFetchJson";
 import { HAS_BACKEND } from "@/lib/buildFlags";
+import { useProduction } from "@/lib/production";
+import { ShotChainPanel } from "@/components/apps/production/ShotChainPanel";
 import {
   btn,
+  chainStatusLabel,
+  createEmptySequence,
   createEmptyXFrame,
   fieldStyle,
   uid,
@@ -41,8 +45,14 @@ import {
   xsheetTotalFrames,
   type Sequence,
   type Shot,
+  type ShotStatus,
   type XFrame,
 } from "./shotlistShared";
+
+const ExportView = dynamic(
+  () => import("./ExportView").then((m) => m.ExportView),
+  { ssr: false },
+);
 
 export type { Sequence, Shot, XFrame } from "./shotlistShared";
 export {
@@ -79,6 +89,7 @@ function createEmptyShot(
     hasCommittedThumbnail: false,
     xsheet: [createEmptyXFrame()],
     status: "draft",
+    credits: [],
   };
 }
 
@@ -117,10 +128,6 @@ interface LibraryAsset {
   created_at: string;
 }
 
-function createEmptySequence(name = "UNTITLED SEQUENCE"): Sequence {
-  return { id: uid(), name, fps: 24, shots: [] };
-}
-
 interface ShotlistAppProps {
   isFocused?: boolean;
   /** Auto-load this saved sequence on mount/change — e.g. "OPEN IN SHOTLIST" from PRODEV. */
@@ -142,11 +149,11 @@ function ShotlistInner({ isFocused = true, launchSequenceId, onOpenKoolDrawProje
   const isNarrow = chrome?.isNarrow ?? false;
   const workflow = useCreativeWorkflow();
 
-  const [sequence, setSequence] = useState<Sequence>(() => createEmptySequence());
+  const { sequence, setSequence } = useProduction();
   const [selectedShotId, setSelectedShotId] = useState<number | null>(null);
   const [expandedShotId, setExpandedShotId] = useState<number | null>(null);
   const [statusLine, setStatusLine] = useState(
-    `SHOTLIST · offline · thumb ${SHOT_W}×${SHOT_H} / landscape · 24 fps`,
+    `SHOTLIST · shared board · ${SHOT_W}×${SHOT_H} / landscape · 24 fps`,
   );
   const [editor, setEditor] = useState<EditorState>({ mode: "closed" });
   /** Defaults: landscape + white (incl. mobile browsers) */
@@ -228,6 +235,7 @@ function ShotlistInner({ isFocused = true, launchSequenceId, onOpenKoolDrawProje
         hasCommittedThumbnail: s.has_committed_thumbnail,
         xsheet: s.xsheet.length ? s.xsheet : [createEmptyXFrame()],
         status: s.status,
+        credits: [],
       };
     });
     setSequence({ id: uid(), name: data.name, fps: data.fps, shots });
@@ -800,6 +808,20 @@ function ShotlistInner({ isFocused = true, launchSequenceId, onOpenKoolDrawProje
         />
       </label>
       <label style={{ fontSize: 9, color: "#666", letterSpacing: 1 }}>
+        STATUS
+        <select
+          value={shot.status}
+          onChange={(e) =>
+            updateShotField(shot.id, { status: e.target.value as ShotStatus })
+          }
+          style={fieldStyle}
+        >
+          <option value="draft">draft</option>
+          <option value="review">review</option>
+          <option value="approved">approved</option>
+        </select>
+      </label>
+      <label style={{ fontSize: 9, color: "#666", letterSpacing: 1 }}>
         AUDIO TIMING NOTES
         <textarea
           value={shot.audioNotes}
@@ -809,6 +831,7 @@ function ShotlistInner({ isFocused = true, launchSequenceId, onOpenKoolDrawProje
           style={{ ...fieldStyle, resize: "vertical" }}
         />
       </label>
+      <ShotChainPanel shot={shot} />
       <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 4 }}>
         {shot.hasCommittedThumbnail &&
           availableUpgrades(true, shot.plateW, shot.plateH).length > 0 && (
@@ -938,7 +961,11 @@ function ShotlistInner({ isFocused = true, launchSequenceId, onOpenKoolDrawProje
                     <span style={{ color: "#666", fontSize: 9 }}>
                       {shot.orientation === "portrait" ? "P" : "L"} · {shot.plateW}×
                       {shot.plateH}
-                      {shot.hasCommittedThumbnail ? "" : " · draft"}
+                      {" · "}
+                      {shot.status}
+                      {shot.hasCommittedThumbnail ? "" : " · draw"}
+                      {" · "}
+                      {chainStatusLabel(shot)}
                     </span>
                   </div>
                   <div
@@ -1115,13 +1142,20 @@ function ShotlistInner({ isFocused = true, launchSequenceId, onOpenKoolDrawProje
       <div style={{ marginTop: 8, color: "#555" }}>
         Draw: SPACE pan · SHIFT/ALT rotate · scroll zoom · pinch · 2-finger undo
       </div>
+      <div style={{ marginTop: 8, color: "#666" }}>
+        Credits/hours sync to PRODEV. Chain writes also live in STUDIO.
+      </div>
     </div>
   );
 
   const infoPanel = (
     <div style={{ padding: 6, fontSize: 9, color: "#888" }}>
-      <div>{sequence.name}</div>
-      <div>
+      <input
+        value={sequence.name}
+        onChange={(e) => setSequence((s) => ({ ...s, name: e.target.value }))}
+        style={{ ...fieldStyle, marginTop: 0 }}
+      />
+      <div style={{ marginTop: 4 }}>
         {sequence.shots.length} shots · {sequence.fps} fps
       </div>
       <div style={{ marginTop: 4 }}>{statusLine}</div>

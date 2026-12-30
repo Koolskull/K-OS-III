@@ -181,12 +181,15 @@ export function recordAppOpen(appId: AppId): void {
 }
 
 /** Desktop icons: core + installed bundled (available in this build). */
-export function desktopPackages(state?: InstallStoreState): AppPackage[] {
+export function desktopPackages(
+  state?: InstallStoreState,
+  shellInstalledIds: readonly string[] = [],
+): AppPackage[] {
   const s = state ?? loadInstallState();
   return availableCatalog().filter((pkg) => {
     if (!isDesktopApp(pkg)) return false;
     if (pkg.tier === "core") return true;
-    return Boolean(s.installs[pkg.id]);
+    return Boolean(s.installs[pkg.id]) || shellInstalledIds.includes(pkg.id);
   });
 }
 

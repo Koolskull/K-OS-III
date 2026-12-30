@@ -33,6 +33,13 @@ export const APP_FOLDER: Record<AppId, string> = {
   cart: "cart",
   marketplace: "market",
   nftmint: "mints",
+  updates: "updates",
+  identity: "identity",
+  "thrash-tracker": "thrash-tracker",
+  "backstage-wiki": "backstage-wiki",
+  studio: "studio",
+  "prodev-board": "prodev-board",
+  picotracker: "picotracker",
 };
 
 /** Docroot names that already exist. Compared case-insensitively. */

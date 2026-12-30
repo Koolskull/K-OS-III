@@ -21,9 +21,11 @@ import { BRAND } from "@/lib/buildFlags";
 
 interface DesktopProps {
   onLaunchApp: (appId: string) => void;
+  /** Master's shell install list; lets shell-installed apps (e.g. PicoTracker) show a desktop icon. */
+  shellInstalledIds?: readonly string[];
 }
 
-export function Desktop({ onLaunchApp }: DesktopProps) {
+export function Desktop({ onLaunchApp, shellInstalledIds = [] }: DesktopProps) {
   const [state, setState] = useState<InstallStoreState>({ version: 1, installs: {} });
   const [selectedIcon, setSelectedIcon] = useState<string | null>(null);
   const lastClickRef = React.useRef<{ id: string; time: number } | null>(null);
@@ -33,7 +35,7 @@ export function Desktop({ onLaunchApp }: DesktopProps) {
     return subscribeInstalls(() => setState(loadInstallState()));
   }, []);
 
-  const icons = desktopPackages(state);
+  const icons = desktopPackages(state, shellInstalledIds);
 
   const handleIconClick = useCallback(
     (id: string) => {

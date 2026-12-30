@@ -35,7 +35,15 @@ export type AppId =
   | "artgallery"
   | "cart"
   | "marketplace"
-  | "nftmint";
+  | "nftmint"
+  // From master: shell-catalog apps not in the deploy catalog
+  | "updates"
+  | "identity"
+  | "thrash-tracker"
+  | "backstage-wiki"
+  | "studio"
+  | "prodev-board"
+  | "picotracker";
 
 export interface AppPackage {
   id: AppId;
@@ -371,6 +379,84 @@ export const APP_CATALOG: AppPackage[] = [
     brands: ["koolskull"],
     defaultWindow: { title: "NFT MINTS", width: 1100, height: 720 },
     badgeId: "badge.install.nftmint",
+  },
+  // ── From master (SHELL_APPS) ──
+  {
+    id: "updates",
+    name: "Updates",
+    label: "UPDATES",
+    glyph: "!",
+    description: "Weekly build log.",
+    tier: "core",
+    version: "0.1.0",
+    defaultWindow: { title: "UPDATES", width: 820, height: 600 },
+    badgeId: "badge.core.updates",
+  },
+  {
+    id: "identity",
+    name: "Identity",
+    label: "IDENTITY",
+    glyph: "◉",
+    description: "Local K-OS identity.",
+    tier: "core",
+    version: "0.1.0",
+    defaultWindow: { title: "IDENTITY", width: 640, height: 560 },
+    badgeId: "badge.core.identity",
+  },
+  {
+    id: "thrash-tracker",
+    name: "Thrash Tracker",
+    label: "THRASH TRACKER",
+    glyph: "☦",
+    description: "Thrash Tracker phone shell.",
+    tier: "core",
+    version: "0.1.0",
+    defaultWindow: { title: "THRASH TRACKER", width: 1000, height: 620 },
+    badgeId: "badge.core.thrash-tracker",
+  },
+  {
+    id: "backstage-wiki",
+    name: "Backstage",
+    label: "BACKSTAGE",
+    glyph: "◐",
+    description: "Backstage wiki.",
+    tier: "core",
+    version: "0.1.0",
+    defaultWindow: { title: "BACKSTAGE", width: 860, height: 620 },
+    badgeId: "badge.core.backstage-wiki",
+  },
+  {
+    id: "studio",
+    name: "2Kool Studio",
+    label: "STUDIO",
+    glyph: "▣",
+    description: "2Kool Studio desk.",
+    tier: "core",
+    version: "0.1.0",
+    defaultWindow: { title: "2KOOL STUDIO", width: 900, height: 640 },
+    badgeId: "badge.core.studio",
+  },
+  {
+    id: "prodev-board",
+    name: "Prodev Board",
+    label: "PRODEV BOARD",
+    glyph: "▥",
+    description: "Production spreadsheet: crew, hours, tasks, vault, shot chain.",
+    tier: "core",
+    version: "0.1.0",
+    defaultWindow: { title: "PRODEV BOARD", width: 900, height: 640 },
+    badgeId: "badge.core.prodev-board",
+  },
+  {
+    id: "picotracker",
+    name: "PicoTracker",
+    label: "PICOTRACKER",
+    glyph: "♪",
+    description: "PicoTracker. Install from the shell terminal.",
+    tier: "bundled",
+    version: "0.1.0",
+    defaultWindow: { title: "PICOTRACKER", width: 1000, height: 620 },
+    badgeId: "badge.install.picotracker",
   },
 ];
 

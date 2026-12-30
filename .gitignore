@@ -78,3 +78,8 @@ public/art
 certificates/
 deploy/koolskull-php/secrets.php
 dist/
+
+# foundry (2Kool production protocol)
+contracts/cache/
+contracts/out/
+contracts/broadcast/

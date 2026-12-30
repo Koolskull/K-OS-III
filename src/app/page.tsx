@@ -52,6 +52,27 @@ import SkullMashApp from "@/components/apps/skullmash/SkullMashApp";
 import { NodeMapApp } from "@/components/apps/nodemap/NodeMapApp";
 import { StanceApp } from "@/components/apps/stance/StanceApp";
 import { NotesApp } from "@/components/apps/notes/NotesApp";
+// From master: shell apps
+import { ThrashPhoneShell } from "@/components/apps/thrash-tracker/ThrashPhoneShell";
+import { BackstageWikiApp } from "@/components/apps/backstage-wiki/BackstageWikiApp";
+import { UpdatesApp } from "@/components/apps/updates/UpdatesApp";
+import { IdentityApp } from "@/components/apps/identity/IdentityApp";
+import { StudioApp } from "@/components/apps/studio/StudioApp";
+import { ProdevApp as ProdevBoardApp } from "@/components/apps/prodev/ProdevBoardApp";
+import { PicoTrackerApp } from "@/components/apps/picotracker/PicoTrackerApp";
+import { ShellTerminal } from "@/components/os/ShellTerminal";
+import { assetUrl } from "@/lib/assets";
+import {
+  appIdFor,
+  markKosShell,
+  restorePendingFromStorage,
+  subscribeKos,
+} from "@/lib/os/kos-nav";
+import {
+  defaultInstalledIds,
+  readInstalledIds,
+  writeInstalledIds,
+} from "@/lib/os/shell/catalog";
 import { AppManagerApp } from "@/components/apps/appmanager/AppManagerApp";
 import { DiscographyApp } from "@/components/apps/discography/DiscographyApp";
 import { AlbumArtApp } from "@/components/apps/discography/AlbumArtApp";
@@ -63,6 +84,7 @@ import { CreativeWorkflowProvider } from "@/lib/creative";
 import { HAS_ACCOUNT, HAS_BACKEND } from "@/lib/buildFlags";
 import { APP_CATALOG, availableCatalog, isCoreApp, type AppId } from "@/lib/apps/catalog";
 import { canLaunchApp, installApp, isInstalled, recordAppOpen } from "@/lib/apps/installStore";
+import { isKnownAppId } from "@/lib/apps/catalog";
 import { appIdFromPathname } from "@/lib/apps/paths";
 import { getAlbum, webampTracks, type MusicAlbum } from "@/lib/discography";
 
@@ -80,8 +102,7 @@ type LaunchOpts =
   | { sequenceId: number }
   | { projectId: number }
   | { albumSlug: string };
-// PicoTracker disabled — Datamoshpit covers this workflow
-// import { PicoTrackerApp } from "@/components/apps/picotracker/PicoTrackerApp";
+// PicoTracker (master) is mounted below; deploy branch had it commented out.
 
 interface OpenWindow {
   id: string;
@@ -122,6 +143,23 @@ export default function KoolskullOS() {
   const [appManagerHighlight, setAppManagerHighlight] = useState<string | null>(null);
   const [currentAlbum, setCurrentAlbum] = useState<MusicAlbum | null>(null);
   const [showWebamp, setShowWebamp] = useState(false);
+  // Master's shell install list (ShellTerminal). PicoTracker starts uninstalled there.
+  const [installedIds, setInstalledIds] = useState<string[]>(defaultInstalledIds);
+
+  useEffect(() => {
+    setInstalledIds(readInstalledIds());
+  }, []);
+
+  const installShellApp = useCallback((appId: string) => {
+    setInstalledIds((prev) => {
+      if (prev.includes(appId)) return prev;
+      const next = [...prev, appId];
+      writeInstalledIds(next);
+      return next;
+    });
+    // Keep the App Manager install store in step so the desktop icon appears.
+    if (isKnownAppId(appId) && !isInstalled(appId)) installApp(appId);
+  }, []);
 
   const launchApp = useCallback((appId: string, launchOpts?: LaunchOpts) => {
     let id = appId as AppId;
@@ -292,6 +330,18 @@ export default function KoolskullOS() {
     launchApp(id);
   }, [booting, launchApp]);
 
+  // Master's in-OS kos:// links ask the shell to open the destination app.
+  const kosRestored = useRef(false);
+  useEffect(() => {
+    markKosShell();
+    if (!kosRestored.current) {
+      kosRestored.current = true;
+      const stored = restorePendingFromStorage();
+      if (stored) launchApp(appIdFor(stored));
+    }
+    return subscribeKos((target) => launchApp(appIdFor(target)));
+  }, [launchApp]);
+
   if (booting) {
     return <BootSequence onComplete={() => setBooting(false)} />;
   }
@@ -303,7 +353,7 @@ export default function KoolskullOS() {
         className="w-full h-full relative overflow-hidden"
         style={{ backgroundColor: "#000000" }}
       >
-        <Desktop onLaunchApp={launchApp} />
+        <Desktop onLaunchApp={launchApp} shellInstalledIds={installedIds} />
 
         {windows.map((win) => (
           <AppWindow
@@ -392,6 +442,17 @@ export default function KoolskullOS() {
             {win.appId === "cart" && <CartApp />}
             {win.appId === "marketplace" && <MarketplaceApp />}
             {win.appId === "nftmint" && <NftMintApp />}
+            {win.appId === "thrash-tracker" && (
+              <ThrashPhoneShell isFocused={win.id === focusedWindowId} embedded />
+            )}
+            {win.appId === "updates" && <UpdatesApp />}
+            {win.appId === "backstage-wiki" && <BackstageWikiApp />}
+            {win.appId === "identity" && <IdentityApp />}
+            {win.appId === "studio" && <StudioApp />}
+            {win.appId === "prodev-board" && <ProdevBoardApp />}
+            {win.appId === "picotracker" && (
+              <PicoTrackerApp isFocused={win.id === focusedWindowId} />
+            )}
           </AppWindow>
         ))}
 
@@ -420,6 +481,24 @@ export default function KoolskullOS() {
           }}
         />
 
+        <ShellTerminal
+          installedIds={installedIds}
+          onLaunchApp={launchApp}
+          onInstall={installShellApp}
+        />
+
+        {/* Screen glitch overlay */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            backgroundImage: "url(" + assetUrl("/gifs/screenglitch.gif") + ")",
+            backgroundSize: "cover",
+            backgroundRepeat: "no-repeat",
+            opacity: 0.07,
+            zIndex: 999999,
+            mixBlendMode: "screen",
+          }}
+        />
       </div>
     </CreativeWorkflowProvider>
   );

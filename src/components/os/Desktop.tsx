@@ -5,46 +5,59 @@
  *            ║  DESKTOP         ║
  *            ╚═══════════════════╝
  *
- *   Desktop with icon grid. Double-click to launch apps.
- *   Classic Win98 layout: icons flow top-left, down then right.
- *
- *   Saint Michael the Archangel, defend this desktop.
- *   Holy Guardian Angels, order every window under Heaven.
+ *   Icons = core ∪ installs (App Manager). Double-click to launch.
  */
 
 "use client";
 
-import React, { useState, useCallback } from "react";
-import { SHELL_APPS } from "@/lib/os/shell/catalog";
+import React, { useCallback, useEffect, useState } from "react";
+import {
+  desktopPackages,
+  loadInstallState,
+  subscribeInstalls,
+  type InstallStoreState,
+} from "@/lib/apps/installStore";
+import { BRAND } from "@/lib/buildFlags";
 
 interface DesktopProps {
   onLaunchApp: (appId: string) => void;
-  installedIds: readonly string[];
+  /** Master's shell install list; lets shell-installed apps (e.g. PicoTracker) show a desktop icon. */
+  shellInstalledIds?: readonly string[];
 }
 
-export function Desktop({ onLaunchApp, installedIds }: DesktopProps) {
-  const icons = SHELL_APPS.filter((app) => installedIds.includes(app.id));
+export function Desktop({ onLaunchApp, shellInstalledIds = [] }: DesktopProps) {
+  const [state, setState] = useState<InstallStoreState>({ version: 1, installs: {} });
   const [selectedIcon, setSelectedIcon] = useState<string | null>(null);
   const lastClickRef = React.useRef<{ id: string; time: number } | null>(null);
 
-  const handleIconClick = useCallback((id: string) => {
-    const now = Date.now();
-    const last = lastClickRef.current;
+  useEffect(() => {
+    setState(loadInstallState());
+    return subscribeInstalls(() => setState(loadInstallState()));
+  }, []);
 
-    if (last && last.id === id && now - last.time < 400) {
-      onLaunchApp(id);
-      lastClickRef.current = null;
-    } else {
-      setSelectedIcon(id);
-      lastClickRef.current = { id, time: now };
-    }
-  }, [onLaunchApp]);
+  const icons = desktopPackages(state, shellInstalledIds);
 
-  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && selectedIcon) {
-      onLaunchApp(selectedIcon);
-    }
-  }, [selectedIcon, onLaunchApp]);
+  const handleIconClick = useCallback(
+    (id: string) => {
+      const now = Date.now();
+      const last = lastClickRef.current;
+      if (last && last.id === id && now - last.time < 400) {
+        onLaunchApp(id);
+        lastClickRef.current = null;
+      } else {
+        setSelectedIcon(id);
+        lastClickRef.current = { id, time: now };
+      }
+    },
+    [onLaunchApp],
+  );
+
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      if (e.key === "Enter" && selectedIcon) onLaunchApp(selectedIcon);
+    },
+    [selectedIcon, onLaunchApp],
+  );
 
   return (
     <div
@@ -57,26 +70,78 @@ export function Desktop({ onLaunchApp, installedIds }: DesktopProps) {
       onKeyDown={handleKeyDown}
     >
       <div
+        aria-hidden
         style={{
+          position: "absolute",
+          inset: 0,
+          backgroundImage: "url(/gifs/screenglitch.gif)",
+          backgroundPosition: "50%",
+          backgroundRepeat: "no-repeat",
+          backgroundSize: "100% 100%",
+          opacity: 0.15,
+          pointerEvents: "none",
+          imageRendering: "pixelated",
+          zIndex: 0,
+        }}
+      />
+      <div
+        style={{
+          position: "relative",
+          zIndex: 1,
           display: "flex",
           flexDirection: "column",
-          flexWrap: "wrap",
-          alignContent: "flex-start",
-          gap: "var(--dm-ui-gap, 4px)",
-          padding: "var(--dm-ui-pad, 4px)",
           height: "calc(100% - var(--dm-taskbar-h, 32px))",
+          padding: "0 10px 10px",
+          overflow: "auto",
         }}
       >
+        {BRAND === "koolskull" && (
+          <div
+            aria-hidden
+            style={{
+              alignSelf: "flex-start",
+              width: "min(555px, 92vw)",
+              height: 220,
+              padding: 20,
+              flexShrink: 0,
+            }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/img/koolskull-logo.png"
+              alt="KOOL SKULL"
+              style={{
+                display: "block",
+                width: "100%",
+                height: "100%",
+                objectFit: "contain",
+                imageRendering: "pixelated",
+                pointerEvents: "none",
+              }}
+            />
+          </div>
+        )}
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            flexWrap: "wrap",
+            alignContent: "flex-start",
+            gap: "var(--dm-ui-gap, 4px)",
+            paddingTop: BRAND === "koolskull" ? 15 : "var(--dm-ui-pad, 4px)",
+            flex: 1,
+            minHeight: 0,
+          }}
+        >
         {icons.map((icon) => {
           const isSelected = selectedIcon === icon.id;
           return (
             <div
               key={icon.id}
-              role="button"
-              aria-label={icon.label}
+              data-app-id={icon.id}
               onClick={() => handleIconClick(icon.id)}
               style={{
-                width: icon.iconWidth ? `${icon.iconWidth}px` : "64px",
+                width: "64px",
                 display: "flex",
                 flexDirection: "column",
                 alignItems: "center",
@@ -90,34 +155,38 @@ export function Desktop({ onLaunchApp, installedIds }: DesktopProps) {
             >
               <div
                 style={{
-                  width: "36px",
-                  height: "36px",
+                  width: 36,
+                  height: 36,
+                  border: "1px solid #444",
+                  background: "#0a0a0a",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  fontSize: "20px",
-                  color: "#ffffff",
-                  imageRendering: "pixelated",
+                  fontSize: 16,
+                  color: "#fff",
+                  fontFamily: "var(--dm-font-primary)",
                 }}
               >
                 {icon.glyph}
               </div>
-              <span
+              <div
                 style={{
                   fontFamily: "var(--dm-font-primary)",
                   fontSize: "var(--dm-ui-font-xs, 7px)",
-                  color: "#ffffff",
-                  letterSpacing: "1px",
+                  color: "#ccc",
                   textAlign: "center",
+                  letterSpacing: "0.5px",
+                  lineHeight: 1.2,
+                  maxWidth: 60,
                   wordBreak: "break-word",
-                  lineHeight: "1.25",
                 }}
               >
                 {icon.label}
-              </span>
+              </div>
             </div>
           );
         })}
+        </div>
       </div>
     </div>
   );

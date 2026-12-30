@@ -7,9 +7,17 @@
     "predev": "node scripts/copy-docs.js",
     "dev": "next dev -p 5555",
     "prebuild": "node scripts/copy-docs.js",
-    "build": "next build",
+    "dev:koolskull": "NEXT_PUBLIC_BRAND=koolskull next dev -p 5555",
+    "dev:koolskull:bun": "NEXT_PUBLIC_BRAND=koolskull bun --bun next dev -p 5555",
+    "dev:koolskull:https": "NEXT_PUBLIC_BRAND=koolskull bun --bun next dev --experimental-https --experimental-https-key ./certificates/localhost-key.pem --experimental-https-cert ./certificates/localhost.pem -p 5555",
+    "build": "if [ \"$K_OS_EXPORT\" = \"true\" ]; then ./scripts/build-static.sh; else next build; fi",
     "prebuild:export": "node scripts/copy-docs.js",
-    "build:export": "K_OS_EXPORT=true NEXT_PUBLIC_BASE_PATH=/K-OS-III next build",
+    "build:export": "NEXT_PUBLIC_BASE_PATH=/K-OS-III NEXT_PUBLIC_BRAND=kos3 ./scripts/build-static.sh",
+    "build:2kooltv": "NEXT_PUBLIC_BASE_PATH= NEXT_PUBLIC_BRAND=2kooltv ./scripts/build-static.sh",
+    "build:koolskull": "./scripts/build-koolskull-static.sh",
+    "deploy:koolskull": "./deploy/deploy-koolskull.sh",
+    "deploy:koolskull:dry": "./deploy/deploy-koolskull.sh --dry-run",
+    "pack:koolskull": "./scripts/pack-koolskull-cpanel.sh",
     "start": "next start -p 5555",
     "lint": "tsc --noEmit",
     "preview:export": "npm run build:export && cd out && python3 -m http.server 4044"
@@ -25,6 +33,7 @@
   "author": "2kool Productions",
   "license": "ISC",
   "dependencies": {
+    "@auth/pg-adapter": "^1.11.3",
     "@codemirror/autocomplete": "^6.20.3",
     "@codemirror/commands": "^6.10.4",
     "@codemirror/lang-cpp": "^6.0.3",
@@ -46,19 +55,29 @@
     "@types/node": "^25.5.0",
     "@types/react": "^18.3.28",
     "@types/react-dom": "^18.3.7",
+    "@walletconnect/ethereum-provider": "^2.23.10",
+    "bcryptjs": "^3.0.3",
     "codemirror": "^6.0.2",
+    "ethers": "^6.17.0",
     "jspdf": "^4.2.1",
     "jszip": "^3.10.1",
     "next": "^16.1.6",
+    "next-auth": "^5.0.0-beta.32",
+    "pg": "^8.22.0",
     "postcss": "^8.5.8",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react95": "^4.0.0",
+    "siwe": "^3.0.0",
     "styled-components": "^6.1.0",
     "tailwindcss": "^4.2.1",
     "three": "^0.183.2",
     "tone": "^15.1.22",
     "typescript": "^5.9.3",
-    "viem": "2.56.3"
+    "viem": "2.56.3",
+    "webamp": "^2.3.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.20.0"
   }
 }

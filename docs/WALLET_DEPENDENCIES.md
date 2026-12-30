@@ -21,6 +21,8 @@ The point of this file: a single, auditable surface where every wallet-touching 
 
 | Library | Version | Purpose | Audited? | Reviewer | Added in PR | Notes |
 |---|---|---|---|---|---|---|
+| `ethers` | (see package.json) | SIWE peer + ENS resolve / JsonRpcProvider | Widely used; not a KDF/keystore | TBD | accounts + chat | Already used for SIWE; ENS reverse/forward lookup only |
+| `@xmtp/browser-sdk` | *(not installed yet)* | Encrypted wallet/ENS DMs | Pin only after review | TBD | — | Wire in `src/lib/chat/wallet-messaging.ts` `tryCreateXmtpClient` when ready |
 | `viem` | `2.56.3` | EVM reads/writes for the 2Kool Studio desk (injected wallet only) | Ecosystem-standard client; not a keystore | pending second reviewer | Studio desk | **No local keys.** Talks to `window.ethereum` / EIP-1193. Chosen per `K_WALLET_SPEC.md` over ethers.js. Pinned exact. |
 
 ### Planned (per `K_WALLET_SPEC.md` v0)

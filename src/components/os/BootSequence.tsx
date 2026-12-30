@@ -18,6 +18,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { ROSARY_PRAYERS } from "@/data/rosary";
+import { BRAND_NAME } from "@/lib/buildFlags";
 
 interface BootSequenceProps {
   onComplete: () => void;
@@ -35,7 +36,7 @@ const BOOT_LINES: string[] = [
   "  ██║  ██╗      ╚██████╔╝ ███████║     ██║██║██║",
   "  ╚═╝  ╚═╝       ╚═════╝  ╚══════╝     ╚═╝╚═╝╚═╝",
   "",
-  "  KOOLSKULL OPERATING SYSTEM III",
+  `  ${BRAND_NAME}`,
   "  (C) 2007-2026 2Kool Productions LLC",
   "",
   "  ☦ BLESSED BE THE LORD MY STRENGTH ☦",
@@ -69,7 +70,7 @@ const BOOT_LINES: string[] = [
 
   // ── SYSTEM POST ──
   "  ══════════════════════════════════════",
-  "  LOADING KOOLSKULL OPERATING SYSTEM III...",
+  `  LOADING ${BRAND_NAME}...`,
   "  ══════════════════════════════════════",
   "",
   "  AUDIO ENGINE.............. OK",
@@ -201,7 +202,7 @@ export function BootSequence({ onComplete }: BootSequenceProps) {
         className="flex-shrink-0 px-3 py-3 border-t-2 text-center"
         style={{
           borderColor: "#333333",
-          color: "#ffff00",
+          color: "#00ff00",
           fontSize: "11px",
           letterSpacing: "2px",
           backgroundColor: "#0a0a0a",

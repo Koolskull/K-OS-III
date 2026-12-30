@@ -17,6 +17,7 @@ dist/
 *.log
 .env
 .env.*
+!.env*.example
 
 # debug
 npm-debug.log*
@@ -51,13 +52,32 @@ dist/
 *.log
 .env
 .env.*
+!.env*.example
 
 # debug
 npm-debug.log*
 
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
 # ide
 .vscode/
 .idea/
+
+# vercel local link
+.vercel/
+
+# local koolskull.com media (symlinks into the FTP dump)
+public/mp3
+public/album-thumbs
+public/album-large
+public/album-fullscreen
+public/webampskins
+public/art
+certificates/
+deploy/koolskull-php/secrets.php
+dist/
 
 # foundry (2Kool production protocol)
 contracts/cache/
